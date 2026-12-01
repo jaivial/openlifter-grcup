@@ -16,6 +16,31 @@ import { updateRegistration } from "../actions/registrationActions";
 import { aplicarHorario } from "./horario";
 import { Entry } from "../types/dataTypes";
 import { GlobalState } from "../types/stateTypes";
+import { getLiftingOrder } from "../logic/liftingOrder";
+import { liftToAttemptFieldName, liftToStatusFieldName } from "../logic/entry";
+
+type TurnoEntrada = { entryId: number; numero: number };
+
+// The lifting order on the desk's screen (who is on the bar and who follows), as OpenLifter computes it. GR Cup shows
+// it on the public live, lifters without a GR Cup profile included («atleta no registrado»), instead of guessing it.
+export function turnoMesa(s: GlobalState): { actual?: TurnoEntrada; siguientes: Array<TurnoEntrada> } {
+  const l = s.lifting;
+  const enGrupo = s.registration.entries.filter((e) => e.day === l.day && e.platform === l.platform && e.flight === l.flight);
+  const o = getLiftingOrder(enGrupo, l);
+  const siguientes: Array<TurnoEntrada> = [];
+  if (o.currentEntryId === null) return { siguientes };
+  const kg = liftToAttemptFieldName(l.lift);
+  const st = liftToStatusFieldName(l.lift);
+  const n = o.attemptOneIndexed;
+  const i = o.orderedEntries.findIndex((e) => e.id === o.currentEntryId);
+  for (let k = i + 1; k < o.orderedEntries.length && siguientes.length < 10; k++) {
+    const e = o.orderedEntries[k];
+    if (e[kg][n - 1] !== 0 && e[st][n - 1] === 0) siguientes.push({ entryId: e.id, numero: n });
+  }
+  if (siguientes.length === 0 && o.nextEntryId !== null && o.nextAttemptOneIndexed !== null)
+    siguientes.push({ entryId: o.nextEntryId, numero: o.nextAttemptOneIndexed });
+  return { actual: { entryId: o.currentEntryId, numero: n }, siguientes };
+}
 
 export type Candidato = {
   atletaId: string;
@@ -350,7 +375,7 @@ async function enviar() {
     mesa,
     dispositivo: persistido.dispositivo,
     rev: persistido.rev,
-    grupo: { day: s.lifting.day, platform: s.lifting.platform, flight: s.lifting.flight, lift: s.lifting.lift },
+    grupo: { day: s.lifting.day, platform: s.lifting.platform, flight: s.lifting.flight, lift: s.lifting.lift, turno: turnoMesa(s) },
     entradas: Array.from(enviadas.values()).map(aEntrada),
     borradas,
     // the setup of a named meet (not OpenLifter's empty «New Meet») is kept for «Competiciones preparadas»
