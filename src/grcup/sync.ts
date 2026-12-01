@@ -25,7 +25,9 @@ type TurnoEntrada = { entryId: number; numero: number };
 // it on the public live, lifters without a GR Cup profile included («atleta no registrado»), instead of guessing it.
 export function turnoMesa(s: GlobalState): { actual?: TurnoEntrada; siguientes: Array<TurnoEntrada> } {
   const l = s.lifting;
-  const enGrupo = s.registration.entries.filter((e) => e.day === l.day && e.platform === l.platform && e.flight === l.flight);
+  const enGrupo = s.registration.entries.filter(
+    (e) => e.day === l.day && e.platform === l.platform && e.flight === l.flight,
+  );
   const o = getLiftingOrder(enGrupo, l);
   const siguientes: Array<TurnoEntrada> = [];
   if (o.currentEntryId === null) return { siguientes };
@@ -375,7 +377,13 @@ async function enviar() {
     mesa,
     dispositivo: persistido.dispositivo,
     rev: persistido.rev,
-    grupo: { day: s.lifting.day, platform: s.lifting.platform, flight: s.lifting.flight, lift: s.lifting.lift, turno: turnoMesa(s) },
+    grupo: {
+      day: s.lifting.day,
+      platform: s.lifting.platform,
+      flight: s.lifting.flight,
+      lift: s.lifting.lift,
+      turno: turnoMesa(s),
+    },
     entradas: Array.from(enviadas.values()).map(aEntrada),
     borradas,
     // the setup of a named meet (not OpenLifter's empty «New Meet») is kept for «Competiciones preparadas»
