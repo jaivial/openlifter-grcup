@@ -20,12 +20,12 @@ KRAKEN="${KRAKEN:-kraken}"
 ZONE="menustudioai.com"
 case "$ENTORNO" in
   qa)
-    HOST="grcup-qa-openlifter.$ZONE"; NS=grcup-qa; UPSTREAM="10.43.240.10:8080"; IP="100.66.235.72"
+    HOST="grcup-qa-openlifter.$ZONE"; NS=grcup-qa; UPSTREAM="grcup_qa_gateway"; IP="100.66.235.72"
     LISTEN80="listen 100.66.235.72:80;"; LISTEN443="listen 100.66.235.72:443 ssl;"
     ALLOW="allow 100.64.0.0/10; allow 127.0.0.1; deny all;"; COMMENT="OpenLifter GR Cup fork QA (tailnet only)" ;;
   prod)
     [ "${2:-}" = "--confirmo-produccion" ] || { echo "✗ producción necesita --confirmo-produccion" >&2; exit 1; }
-    HOST="grcup-openlifter.$ZONE"; NS=grcup; UPSTREAM="10.43.241.10:8080"; IP="65.109.100.94"
+    HOST="grcup-openlifter.$ZONE"; NS=grcup; UPSTREAM="grcup_gateway"; IP="65.109.100.94"
     LISTEN80="listen 80; listen [::]:80;"; LISTEN443="listen 443 ssl; listen [::]:443 ssl;"
     ALLOW=""; COMMENT="OpenLifter GR Cup fork (competition desk)" ;;
   *) echo "uso: $0 <qa|prod> [--confirmo-produccion]" >&2; exit 2 ;;
