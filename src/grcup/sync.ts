@@ -58,7 +58,7 @@ export type Vinculo = {
   nombreOL: string;
   atletaId?: string;
   nombre?: string;
-  vinculo: "auto" | "confirmado" | "sugerido" | "sin_coincidencia" | "ignorado";
+  vinculo: "auto" | "confirmado" | "sugerido" | "sin_coincidencia" | "ignorado" | "padron";
   puntuacion: number;
   motivo?: string;
   candidatos?: Array<Candidato>;
