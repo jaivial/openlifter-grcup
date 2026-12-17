@@ -85,7 +85,9 @@ const LoginGate = ({ children }: { children: React.ReactNode }) => {
     setOcupado(true);
     setError("");
     try {
-      await entrarConCuenta(email.trim(), password);
+      // A bare user name («openlifter») is the desk account <user>@grscup.com.
+      const usuario = email.trim();
+      await entrarConCuenta(usuario.includes("@") ? usuario : usuario + "@grscup.com", password);
       setPassword("");
     } catch (e) {
       setError((e as Error).message || "No se pudo iniciar sesión.");
@@ -109,9 +111,10 @@ const LoginGate = ({ children }: { children: React.ReactNode }) => {
           </Alert>
         )}
         <Form.Group controlId="gate-email">
-          <Form.Label>Email</Form.Label>
+          <Form.Label>Usuario o email</Form.Label>
           <Form.Control
-            type="email"
+            type="text"
+            autoCapitalize="none"
             value={email}
             onChange={(e: any) => setEmail(e.target.value)}
             autoComplete="username"
