@@ -46,6 +46,7 @@ const etiquetas: Record<Vinculo["vinculo"], [string, string]> = {
   sugerido: ["warning", "Revisar"],
   sin_coincidencia: ["danger", "Sin atleta"],
   ignorado: ["secondary", "No se sincroniza"],
+  padron: ["info", "Padrón AEP"],
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}\u00a0%`;
