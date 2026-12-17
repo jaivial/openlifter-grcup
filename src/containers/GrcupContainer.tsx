@@ -35,7 +35,7 @@ import {
   Vinculo,
 } from "../grcup/sync";
 import { clave, importables, AtletaGR } from "../grcup/importar";
-import { descargarMeet, estadoDe, listarMeets, MeetResumen } from "../grcup/preparadas";
+import { descargarMeet, estadoDe, guardarReinicio, listarMeets, MeetResumen } from "../grcup/preparadas";
 import { textoApertura } from "../grcup/sesion";
 import { newRegistration } from "../actions/registrationActions";
 import { GlobalState } from "../types/stateTypes";
@@ -152,6 +152,7 @@ const GrcupContainer = () => {
         return;
       const r = await descargarMeet(c.id, m.mesa);
       abrirMesa(c, r.mesa, estadoDe(r, meet.language));
+      guardarReinicio(m.mesa, m.reinicio);
       setMesa(r.mesa);
       setGrcup({ apertura: textoApertura(m.nombre, r) });
     });

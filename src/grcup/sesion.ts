@@ -5,7 +5,15 @@
 // Right after signing in, the desk opens the predetermined meet of its competition by itself.
 
 import { competiciones, login, logout, onSesionCaducada, renovar, Competicion, Usuario } from "./api";
-import { descargarMeet, estadoDe, listarMeets, MeetCompleto, MeetResumen } from "./preparadas";
+import {
+  descargarMeet,
+  estadoDe,
+  guardarReinicio,
+  listarMeets,
+  MeetCompleto,
+  MeetResumen,
+  reinicioLocal,
+} from "./preparadas";
 import {
   abrirMesa,
   conectar,
@@ -28,13 +36,16 @@ export const textoApertura = (nombre: string, r: MeetCompleto) => ({
 });
 
 // abrirPredeterminada loads the meet into this browser. The same meet with changes GR Cup has not received yet is
-// kept and resumed (they are sent now); another meet with such changes is replaced only if the desk says so.
+// kept and resumed (they are sent now), unless the server reset the meet after this browser opened it. Any other
+// copy (another meet, a reset meet, a file or CSV loaded by hand) is replaced by the server's, without asking: the
+// server is the source of the meet, and the competition data entered at the desk is only kept while it belongs
+// to the current meet.
 async function abrirPredeterminada(c: Competicion, m: MeetResumen): Promise<void> {
   const s = estadoMeet();
   if (!s) return;
-  const mismo = s.meet.name === m.nombre && s.meet.date === m.fecha;
-  const vacio = s.registration.entries.length === 0 && s.meet.name === "";
-  if (mismo && hayCambiosSinEnviar()) {
+  const mismo = s.meet.name === m.nombre && s.meet.date === m.fecha && getGrcup().mesa === m.mesa;
+  const reiniciada = !!m.reinicio && reinicioLocal(m.mesa) !== m.reinicio;
+  if (mismo && !reiniciada && hayCambiosSinEnviar()) {
     conectar(c, m.mesa);
     setGrcup({
       apertura: {
@@ -44,18 +55,9 @@ async function abrirPredeterminada(c: Competicion, m: MeetResumen): Promise<void
     });
     return;
   }
-  if (
-    !mismo &&
-    !vacio &&
-    hayCambiosSinEnviar() &&
-    !window.confirm(
-      `Este navegador tiene cambios de «${s.meet.name || "la competición abierta"}» que aún no han llegado a GR Cup. ` +
-        `Si abres «${m.nombre}» se perderán. ¿Abrir «${m.nombre}» igualmente?`,
-    )
-  )
-    return;
   const r = await descargarMeet(c.id, m.mesa);
   abrirMesa(c, r.mesa, estadoDe(r, s.language));
+  guardarReinicio(m.mesa, m.reinicio);
   setGrcup({ apertura: textoApertura(m.nombre, r) });
 }
 
