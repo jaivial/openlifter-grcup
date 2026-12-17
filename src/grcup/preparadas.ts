@@ -18,6 +18,7 @@ export type MeetResumen = {
   actualizado: string;
   predeterminada: boolean; // the desk opens it by itself after signing in
   niveles?: Record<string, string>; // AEP level of each OpenLifter day («1»: «aep2»)
+  reinicio?: string; // the server reset this meet at this instant: older copies in a browser are replaced
 };
 
 export type Horario = {
@@ -61,4 +62,23 @@ export function estadoDe(m: MeetCompleto, language: GlobalState["language"]): Gl
     registration: { nextEntryId: entries.reduce((n, e) => Math.max(n, e.id + 1), 1), entries, lookup },
     lifting: m.grupo ? ({ ...base.lifting, ...m.grupo } as GlobalState["lifting"]) : base.lifting,
   };
+}
+
+// The reset of each meet this browser opened last (see MeetResumen.reinicio).
+const LS_REINICIO = "grcup:reinicio:v1";
+export function reinicioLocal(mesa: string): string {
+  try {
+    return JSON.parse(localStorage.getItem(LS_REINICIO) || "{}")[mesa] || "";
+  } catch (e) {
+    return "";
+  }
+}
+export function guardarReinicio(mesa: string, reinicio: string | undefined) {
+  try {
+    const m = JSON.parse(localStorage.getItem(LS_REINICIO) || "{}");
+    m[mesa] = reinicio || "";
+    localStorage.setItem(LS_REINICIO, JSON.stringify(m));
+  } catch (e) {
+    // storage full or blocked: the meet still opens
+  }
 }
