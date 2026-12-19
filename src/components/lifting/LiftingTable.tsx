@@ -20,10 +20,12 @@
 
 import React, { CSSProperties } from "react";
 import { connect } from "react-redux";
+import { Dispatch } from "redux";
 
 import AttemptInput from "./AttemptInput";
 import LocalizedString from "../translations/LocalizedString";
 
+import { clearAttempt } from "../../actions/liftingActions";
 import { getWeightClassStr, getWeightClassLbsStr } from "../../reducers/meetReducer";
 import { getPoints } from "../../logic/coefficients/coefficients";
 import { getProjectedTotalKg, getFinalTotalKg, liftToAttemptFieldName, liftToStatusFieldName } from "../../logic/entry";
@@ -51,8 +53,11 @@ interface StateProps {
   lifting: LiftingState;
   language: Language;
 }
+interface DispatchProps {
+  clearAttempt: (entryId: number, lift: Lift, attemptOneIndexed: number) => void;
+}
 
-type Props = OwnProps & StateProps;
+type Props = OwnProps & StateProps & DispatchProps;
 
 // List of possible columns that can be rendered.
 // The main render() function decides what columns to render,
@@ -173,8 +178,19 @@ class LiftingTable extends React.Component<Props> {
       }
 
       return (
-        <td key={columnType} className={styles.attemptInputCell}>
+        <td key={columnType} className={styles.attemptInputCell + " " + styles.celdaConPeso}>
           <AttemptInput id={id} entry={entry} lift={lift} attemptOneIndexed={attemptOneIndexed} />
+          <button
+            type="button"
+            className={styles.borrarIntento}
+            title="Borrar intento"
+            onClick={(e) => {
+              e.preventDefault();
+              this.props.clearAttempt(entry.id, lift, attemptOneIndexed);
+            }}
+          >
+            ×
+          </button>
         </td>
       );
     }
@@ -188,6 +204,17 @@ class LiftingTable extends React.Component<Props> {
         <td key={columnType} className={className}>
           {maybeNegative}
           {displayStr}
+          <button
+            type="button"
+            className={styles.borrarIntento}
+            title="Borrar intento"
+            onClick={(e) => {
+              e.preventDefault();
+              this.props.clearAttempt(entry.id, lift, attemptOneIndexed);
+            }}
+          >
+            ×
+          </button>
         </td>
       );
     }
@@ -223,8 +250,19 @@ class LiftingTable extends React.Component<Props> {
       }
 
       return (
-        <td key={columnType} className={styles.attemptInputCell}>
+        <td key={columnType} className={styles.attemptInputCell + " " + styles.celdaConPeso}>
           <AttemptInput id={id} entry={entry} lift={lift} attemptOneIndexed={attemptOneIndexed} />
+          <button
+            type="button"
+            className={styles.borrarIntento}
+            title="Borrar intento"
+            onClick={(e) => {
+              e.preventDefault();
+              this.props.clearAttempt(entry.id, lift, attemptOneIndexed);
+            }}
+          >
+            ×
+          </button>
         </td>
       );
     }
@@ -599,4 +637,8 @@ const mapStateToProps = (state: GlobalState): StateProps => {
   };
 };
 
-export default connect(mapStateToProps)(LiftingTable);
+const mapDispatchToProps = (dispatch: Dispatch) => ({
+  clearAttempt: (entryId: number, lift: Lift, attempt: number) => dispatch(clearAttempt(entryId, lift, attempt)),
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(LiftingTable);

@@ -136,3 +136,35 @@ input.attemptInput {
   height: $row-height;
   padding-left: $cell-left-padding;
 }
+
+// Los intentos escritos o juzgados pueden borrarse: la × aparece al pasar el ratón por la celda.
+.goodlift,
+.nolift,
+.attemptInputCell.celdaConPeso {
+  position: relative;
+}
+
+.borrarIntento {
+  display: none;
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #141012;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.goodlift:hover .borrarIntento,
+.nolift:hover .borrarIntento,
+.attemptInputCell.celdaConPeso:hover .borrarIntento {
+  display: inline-flex;
+}

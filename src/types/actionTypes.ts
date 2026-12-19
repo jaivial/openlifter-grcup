@@ -159,7 +159,8 @@ export type RegistrationAction =
   | DeleteRegistrationAction
   | UpdateRegistrationAction
   | AssignLotNumbersAction
-  | MergePlatformAction;
+  | MergePlatformAction
+  | ClearAttemptAction;
 
 //////////////////////////////////////////////////////////
 // Lifting Actions.
@@ -179,6 +180,13 @@ export interface MarkLiftAction {
   readonly lift: Lift;
   readonly attemptOneIndexed: number;
   readonly success: boolean;
+}
+
+export interface ClearAttemptAction {
+  readonly type: "CLEAR_ATTEMPT";
+  readonly entryId: number;
+  readonly lift: Lift;
+  readonly attemptOneIndexed: number;
 }
 
 export interface SetLiftingGroupAction {

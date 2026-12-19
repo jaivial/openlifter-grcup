@@ -17,6 +17,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {
+  ClearAttemptAction,
   EnterAttemptAction,
   MarkLiftAction,
   SetLiftingGroupAction,
@@ -56,6 +57,16 @@ export const markLift = (entryId: number, lift: Lift, attemptOneIndexed: number,
     lift: lift,
     attemptOneIndexed: attemptOneIndexed,
     success: success,
+  };
+};
+
+// Borra (limpia) un intento ya escrito o juzgado: peso a 0 y estado a pendiente.
+export const clearAttempt = (entryId: number, lift: Lift, attemptOneIndexed: number): ClearAttemptAction => {
+  return {
+    type: "CLEAR_ATTEMPT",
+    entryId: entryId,
+    lift: lift,
+    attemptOneIndexed: attemptOneIndexed,
   };
 };
 

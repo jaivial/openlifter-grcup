@@ -180,6 +180,25 @@ export default function registrationReducer(
       };
     }
 
+    case "CLEAR_ATTEMPT": {
+      const entryId = Number(action.entryId);
+      const lift: Lift = action.lift;
+      const attemptOneIndexed = Number(action.attemptOneIndexed);
+      const fieldKg: FieldKg = liftToAttemptFieldName(lift);
+      const fieldStatus = liftToStatusFieldName(lift);
+      const newEntries: Array<Entry> = state.entries.slice();
+      const index = newEntries.findIndex((obj) => obj.id === entryId);
+      const oldEntry = newEntries[index];
+      const newKg: Array<number> = oldEntry[fieldKg].slice();
+      newKg[attemptOneIndexed - 1] = 0;
+      const newStatus: Array<number> = oldEntry[fieldStatus].slice();
+      newStatus[attemptOneIndexed - 1] = 0;
+      newEntries[index] = Object.assign({}, oldEntry, {
+        [fieldKg]: newKg,
+        [fieldStatus]: newStatus,
+      });
+      return Object.assign({}, state, { entries: newEntries });
+    }
     case "MARK_LIFT": {
       const entryId = Number(action.entryId);
       const lift: Lift = action.lift;
