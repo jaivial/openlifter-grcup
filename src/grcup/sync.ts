@@ -13,13 +13,13 @@ import { batch } from "react-redux";
 
 import { api, ApiError, Usuario, Competicion } from "./api";
 import { overwriteStore } from "../actions/globalActions";
-import { updateRegistration } from "../actions/registrationActions";
+import { deleteRegistration, grcupInsertEntry, updateRegistration } from "../actions/registrationActions";
 import { setLiftingGroup } from "../actions/liftingActions";
 import { aplicarHorario } from "./horario";
 import { Entry } from "../types/dataTypes";
 import { GlobalState } from "../types/stateTypes";
 import { getLiftingOrder } from "../logic/liftingOrder";
-import { liftToAttemptFieldName, liftToStatusFieldName } from "../logic/entry";
+import { liftToAttemptFieldName, liftToStatusFieldName, newDefaultEntry } from "../logic/entry";
 
 type TurnoEntrada = { entryId: number; numero: number };
 
@@ -497,6 +497,7 @@ export type CambiosMesa = {
   dispositivo: string;
   grupo?: { day: number; platform: number; flight: string; lift: string } | null;
   entradas: Array<Record<string, unknown>>;
+  ids?: Array<number>; // every entry of the meet on the server (older platforms omit it)
 };
 
 export function miDispositivo(): string {
@@ -514,13 +515,24 @@ export function aplicarCambiosRemotos(r: CambiosMesa): number {
     const id = Number(remota.id);
     if (dirty.ids.has(id) || dirty.borradas.has(id)) continue;
     const i = s.registration.lookup[id];
-    if (i === undefined) continue;
+    if (i === undefined) {
+      // created on the server (another PC or the API): inserted with its id and OpenLifter's defaults
+      acciones.push(grcupInsertEntry({ ...newDefaultEntry(id), ...(remota as Partial<Entry>), id } as Entry));
+      continue;
+    }
     const local = aEntrada(s.registration.entries[i]) as Record<string, unknown>;
     const cambios: Record<string, unknown> = {};
     Object.keys(local).forEach((k) => {
       if (k !== "id" && k in remota && JSON.stringify(local[k]) !== JSON.stringify(remota[k])) cambios[k] = remota[k];
     });
     if (Object.keys(cambios).length > 0) acciones.push(updateRegistration(id, cambios as Partial<Entry>));
+  }
+  if (Array.isArray(r.ids)) {
+    // deleted on the server: an entry this browser has sent before and has not changed since
+    const enServidor = new Set(r.ids);
+    s.registration.entries.forEach((e) => {
+      if (!enServidor.has(e.id) && !dirty.ids.has(e.id)) acciones.push(deleteRegistration(e.id));
+    });
   }
   const g = r.grupo;
   const l = s.lifting;
