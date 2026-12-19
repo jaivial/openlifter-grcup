@@ -103,6 +103,12 @@ async function asegurarToken(): Promise<boolean> {
   return refreshing;
 }
 
+// tokenActual returns a valid access token (renewed if about to expire), or "" without a session. For the event
+// stream, which sends it as a header on a long-lived request.
+export async function tokenActual(): Promise<string> {
+  return (await asegurarToken()) ? accessToken : "";
+}
+
 const caducada = () => {
   accessToken = "";
   expiresAt = 0;
