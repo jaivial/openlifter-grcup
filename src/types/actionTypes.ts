@@ -142,6 +142,12 @@ export interface UpdateRegistrationAction {
   readonly changes: Partial<Entry>;
 }
 
+// GR Cup fork: an entry created on the server (another PC or the API), inserted with its own id.
+export interface GrcupInsertEntryAction {
+  readonly type: "GRCUP_INSERT_ENTRY";
+  readonly entry: Entry;
+}
+
 export interface MergePlatformAction {
   readonly type: "MERGE_PLATFORM";
   readonly day: number;
@@ -160,6 +166,7 @@ export type RegistrationAction =
   | UpdateRegistrationAction
   | AssignLotNumbersAction
   | MergePlatformAction
+  | GrcupInsertEntryAction
   | ClearAttemptAction;
 
 //////////////////////////////////////////////////////////

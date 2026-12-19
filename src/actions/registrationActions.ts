@@ -22,6 +22,7 @@ import {
   UpdateRegistrationAction,
   MergePlatformAction,
   AssignLotNumbersAction,
+  GrcupInsertEntryAction,
 } from "../types/actionTypes";
 import { Entry } from "../types/dataTypes";
 
@@ -45,6 +46,14 @@ export const deleteRegistration = (entryId: number): DeleteRegistrationAction =>
   return {
     type: "DELETE_REGISTRATION",
     entryId: entryId,
+  };
+};
+
+// GR Cup fork: inserts an entry created on the server with its id (the next local ids start after it).
+export const grcupInsertEntry = (entry: Entry): GrcupInsertEntryAction => {
+  return {
+    type: "GRCUP_INSERT_ENTRY",
+    entry,
   };
 };
 

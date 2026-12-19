@@ -94,6 +94,19 @@ export default function registrationReducer(
       };
     }
 
+    case "GRCUP_INSERT_ENTRY": {
+      if (state.lookup[action.entry.id] !== undefined) return state; // already here
+      const entries: Array<Entry> = state.entries.concat([action.entry]);
+      const lookup: NumberLookup = Object.assign({}, state.lookup);
+      lookup[action.entry.id] = entries.length - 1;
+      return {
+        ...state,
+        nextEntryId: Math.max(state.nextEntryId, action.entry.id + 1),
+        entries,
+        lookup,
+      };
+    }
+
     case "DELETE_REGISTRATION": {
       const entryId = action.entryId;
 
