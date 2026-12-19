@@ -9,10 +9,12 @@
 // OpenLifter's own state and screens are untouched.
 
 import { Middleware } from "redux";
+import { batch } from "react-redux";
 
 import { api, ApiError, Usuario, Competicion } from "./api";
 import { overwriteStore } from "../actions/globalActions";
 import { updateRegistration } from "../actions/registrationActions";
+import { setLiftingGroup } from "../actions/liftingActions";
 import { aplicarHorario } from "./horario";
 import { Entry } from "../types/dataTypes";
 import { GlobalState } from "../types/stateTypes";
@@ -230,11 +232,16 @@ export function mesaPorDefecto(s: GlobalState): string {
   return `${nombre} · ${s.meet.date || "sin fecha"}`.slice(0, 120);
 }
 
+// True while this browser applies what another browser of the same desk changed: those changes are already on
+// the server, so they are not marked as pending (nothing is sent back).
+let remoto = false;
+
 export const grcupMiddleware: Middleware = (api0) => {
   store = api0 as unknown as Store;
   return (next) => (action: any) => {
     const prev = api0.getState() as GlobalState;
     const result = next(action);
+    if (remoto) return result;
     const cur = api0.getState() as GlobalState;
     if (action && (action.type === "OVERWRITE_STORE" || action.type === "persist/REHYDRATE")) {
       dirty.todo = true; // a loaded file or a reload: send everything once
@@ -480,6 +487,53 @@ export function sincronizarTodo() {
   dirty.meet = true;
   guardarDirty();
   programar(0);
+}
+
+// ---- other browsers of the same desk ----
+
+export type CambiosMesa = {
+  ahora: string;
+  rev: number;
+  dispositivo: string;
+  grupo?: { day: number; platform: number; flight: string; lift: string } | null;
+  entradas: Array<Record<string, unknown>>;
+};
+
+export function miDispositivo(): string {
+  return persistido.dispositivo;
+}
+
+// aplicarCambiosRemotos applies what another browser of this desk changed: only the fields that differ, one
+// action per changed entry, all in one render. An entry with a change of this browser not sent yet keeps the local
+// version (it is sent next and wins). Returns how many actions were applied.
+export function aplicarCambiosRemotos(r: CambiosMesa): number {
+  if (!store || dirty.todo) return 0;
+  const s = store.getState();
+  const acciones: Array<any> = [];
+  for (const remota of r.entradas) {
+    const id = Number(remota.id);
+    if (dirty.ids.has(id) || dirty.borradas.has(id)) continue;
+    const i = s.registration.lookup[id];
+    if (i === undefined) continue;
+    const local = aEntrada(s.registration.entries[i]) as Record<string, unknown>;
+    const cambios: Record<string, unknown> = {};
+    Object.keys(local).forEach((k) => {
+      if (k !== "id" && k in remota && JSON.stringify(local[k]) !== JSON.stringify(remota[k])) cambios[k] = remota[k];
+    });
+    if (Object.keys(cambios).length > 0) acciones.push(updateRegistration(id, cambios as Partial<Entry>));
+  }
+  const g = r.grupo;
+  const l = s.lifting;
+  if (g && !dirty.grupo && (g.day !== l.day || g.platform !== l.platform || g.flight !== l.flight || g.lift !== l.lift))
+    acciones.push(setLiftingGroup(g.day, g.platform, g.flight as any, g.lift as any));
+  if (acciones.length === 0) return 0;
+  remoto = true;
+  try {
+    batch(() => acciones.forEach((a) => store!.dispatch(a)));
+  } finally {
+    remoto = false;
+  }
+  return acciones.length;
 }
 
 export function aplicarEstado(r: EstadoMesa) {

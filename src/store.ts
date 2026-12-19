@@ -24,6 +24,7 @@ import storage from "redux-persist/lib/storage";
 import thunk from "redux-thunk";
 import rootReducer from "./reducers/rootReducer";
 import { grcupMiddleware } from "./grcup/sync";
+import "./grcup/tiempoReal"; // other browsers of the same desk follow it in real time
 
 import { GlobalState } from "./types/stateTypes";
 
