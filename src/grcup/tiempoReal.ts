@@ -33,7 +33,7 @@ function listo(): boolean {
 
 // ponerAlDia fetches what changed in this browser's meet and applies it. One request at a time; a call while one
 // flies runs once more afterwards.
-async function ponerAlDia(): Promise<void> {
+export async function ponerAlDia(): Promise<void> {
   if (!listo()) return;
   if (enVuelo) {
     otraVez = true;

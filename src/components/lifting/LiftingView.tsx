@@ -33,6 +33,7 @@ import LiftingFooter from "./LiftingFooter";
 import LiftingHeader from "./LiftingHeader";
 import LiftingTable from "./LiftingTable";
 import WeighinsView from "../weighins/WeighinsView";
+import NewButton from "../registration/NewButton";
 
 import ColumnWidth from "./ColumnWidth";
 
@@ -131,7 +132,10 @@ class LiftingView extends React.Component<Props, InternalState> {
               />
             </div>
 
-            <div className={styles.rightCardContainer}>{rightElement}</div>
+            <div className={styles.rightCardContainer}>
+              {rightElement}
+              <NewButton rapido />
+            </div>
           </div>
 
           <LiftingFooter
