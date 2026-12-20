@@ -315,10 +315,20 @@ class RegistrationView extends React.Component<Props, InternalState> {
                 </Dropdown.Item>
                 <Dropdown.Item onClick={this.handleRandomLotNumbersByFlightClick}>
                   <FontAwesomeIcon icon={faDice} style={dropdownIconStyle} />
-                  <FormattedMessage
-                    id="registration.button-assign-lot-numbers-randomly-by-flight"
-                    defaultMessage="Assign Randomly By Flight"
-                  />
+                  {this.props.global.meet.grcupEtiquetaFlight === "grupo" ? (
+                    this.props.global.language === "es" ? (
+                      "Asignar al azar por grupo"
+                    ) : (
+                      "Assign Randomly By Group"
+                    )
+                  ) : this.props.global.language === "es" ? (
+                    "Asignar al azar por flight"
+                  ) : (
+                    <FormattedMessage
+                      id="registration.button-assign-lot-numbers-randomly-by-flight"
+                      defaultMessage="Assign Randomly By Flight"
+                    />
+                  )}
                 </Dropdown.Item>
                 <Dropdown.Item onClick={this.handleRemoveLotNumbersClick}>
                   <FontAwesomeIcon icon={faTimes} style={dropdownIconStyle} />

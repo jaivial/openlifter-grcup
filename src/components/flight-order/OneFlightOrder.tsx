@@ -259,7 +259,7 @@ class OneFlightOrder extends React.Component<Props> {
     return (
       <Card>
         <Card.Header>
-          {this.props.nombres.etiqueta === "grupo" ? (
+          {this.props.nombres.etiqueta === "grupo" || this.props.language === "es" ? (
             textoFlight(this.props.flight, this.props.nombres, this.props.language) +
             (this.props.language === "es" ? " · orden de levantamiento" : " · lifting order")
           ) : (

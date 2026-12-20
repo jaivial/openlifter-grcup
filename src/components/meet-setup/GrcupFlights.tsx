@@ -26,6 +26,7 @@ type Props = StateProps & DispatchProps;
 
 const GrcupFlights = (props: Props) => {
   const [error, setError] = React.useState("");
+  const [guardando, setGuardando] = React.useState(false);
   const es = props.language === "es";
   const guardar = async (n: NombreFlights) => {
     setError("");
@@ -34,49 +35,59 @@ const GrcupFlights = (props: Props) => {
       props.aplicar(n); // without a GR Cup meet: only this browser
       return;
     }
+    setGuardando(true);
     try {
       const r = await api<NombreFlights>(
         "PUT",
         `/api/admin/competiciones/${g.competicion.id}/openlifter/meet/flights?mesa=${encodeURIComponent(g.mesa)}`,
         n,
       );
-      props.aplicar(r);
+      const actual = getGrcup();
+      if (actual.mesa === g.mesa && actual.competicion?.id === g.competicion.id) props.aplicar(r);
     } catch (e) {
       setError(es ? "No se pudo guardar en GR Cup. Inténtalo de nuevo." : "Could not save it in GR Cup. Try again.");
+    } finally {
+      setGuardando(false);
     }
   };
   return (
-    <>
-      <FormGroup>
-        <Form.Label>{es ? "Nombre en el selector" : "Name in the selector"}</Form.Label>
-        <Form.Control
-          as="select"
-          className="custom-select"
-          value={props.nombres.etiqueta}
-          onChange={(e) =>
-            void guardar({ ...props.nombres, etiqueta: e.currentTarget.value === "grupo" ? "grupo" : "flight" })
-          }
-        >
-          <option value="flight">Flight</option>
-          <option value="grupo">Grupo</option>
-        </Form.Control>
-      </FormGroup>
-      <FormGroup>
-        <Form.Label>{es ? "Numeración" : "Numbering"}</Form.Label>
-        <Form.Control
-          as="select"
-          className="custom-select"
-          value={props.nombres.numeracion}
-          onChange={(e) =>
-            void guardar({ ...props.nombres, numeracion: e.currentTarget.value === "numeros" ? "numeros" : "letras" })
-          }
-        >
-          <option value="letras">{es ? "Letras (A, B, C…)" : "Letters (A, B, C…)"}</option>
-          <option value="numeros">{es ? "Números enteros (1, 2, 3…)" : "Whole numbers (1, 2, 3…)"}</option>
-        </Form.Control>
-      </FormGroup>
-      {error ? <p style={{ color: "#c00" }}>{error}</p> : null}
-    </>
+    <fieldset disabled={guardando}>
+      <Form.Row>
+        <FormGroup className="col-md-6" controlId="grcup-flight-label">
+          <Form.Label>{es ? "Nombre en el selector" : "Name in the selector"}</Form.Label>
+          <Form.Control
+            as="select"
+            className="custom-select"
+            value={props.nombres.etiqueta}
+            onChange={(e) =>
+              void guardar({ ...props.nombres, etiqueta: e.currentTarget.value === "grupo" ? "grupo" : "flight" })
+            }
+          >
+            <option value="flight">Flight</option>
+            <option value="grupo">Grupo</option>
+          </Form.Control>
+        </FormGroup>
+        <FormGroup className="col-md-6" controlId="grcup-flight-numbering">
+          <Form.Label>{es ? "Numeración" : "Numbering"}</Form.Label>
+          <Form.Control
+            as="select"
+            className="custom-select"
+            value={props.nombres.numeracion}
+            onChange={(e) =>
+              void guardar({ ...props.nombres, numeracion: e.currentTarget.value === "numeros" ? "numeros" : "letras" })
+            }
+          >
+            <option value="letras">{es ? "Letras (A, B, C…)" : "Letters (A, B, C…)"}</option>
+            <option value="numeros">{es ? "Números enteros (1, 2, 3…)" : "Whole numbers (1, 2, 3…)"}</option>
+          </Form.Control>
+        </FormGroup>
+      </Form.Row>
+      {error ? (
+        <p role="alert" className="text-danger mb-0">
+          {error}
+        </p>
+      ) : null}
+    </fieldset>
   );
 };
 

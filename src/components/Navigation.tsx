@@ -20,6 +20,8 @@
 
 import React from "react";
 import { FormattedMessage } from "react-intl";
+import { useSelector } from "react-redux";
+import { GlobalState } from "../types/stateTypes";
 
 import Badge from "react-bootstrap/Badge";
 import Button from "react-bootstrap/Button";
@@ -45,6 +47,8 @@ const colores = {
 
 const Navigation = () => {
   const g = useGrcup();
+  const grupo = useSelector((state: GlobalState) => state.meet.grcupEtiquetaFlight === "grupo");
+  const es = useSelector((state: GlobalState) => state.language === "es");
   return (
     <Navbar sticky="top" bg="dark" variant="dark" expand="lg">
       <Navbar.Brand>
@@ -78,7 +82,17 @@ const Navigation = () => {
           </LinkContainer>
           <LinkContainer to="/flight-order">
             <Nav.Link>
-              <FormattedMessage id="nav.flight-order" defaultMessage="Flight Order" />
+              {grupo ? (
+                es ? (
+                  "Orden de grupos"
+                ) : (
+                  "Group Order"
+                )
+              ) : es ? (
+                "Orden de flights"
+              ) : (
+                <FormattedMessage id="nav.flight-order" defaultMessage="Flight Order" />
+              )}
             </Nav.Link>
           </LinkContainer>
           <LinkContainer to="/lifting">
