@@ -24,11 +24,12 @@ export const valorFlight = (flight: Flight, n: NombreFlights, language: Language
 // The word for a flight: «Flight» (OpenLifter's own translation) or «Grupo».
 export const palabraFlight = (n: NombreFlights, language: Language): string => {
   if (n.etiqueta === "grupo") return "Grupo"; // the word the meet uses, whatever the language
-  return getString("registration.flight-label", language);
+  return language === "es" ? "Flight" : getString("registration.flight-label", language);
 };
 
 // The flight with its word: «Flight C», «Grupo 3».
 export const textoFlight = (flight: Flight, n: NombreFlights, language: Language): string => {
-  if (n.etiqueta === "grupo") return palabraFlight(n, language) + " " + valorFlight(flight, n, language);
+  if (n.etiqueta === "grupo" || language === "es")
+    return palabraFlight(n, language) + " " + valorFlight(flight, n, language);
   return getString("lifting.footer-flight-template", language).replace("{flight}", valorFlight(flight, n, language));
 };

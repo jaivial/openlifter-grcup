@@ -21,6 +21,7 @@
 import React from "react";
 import { connect } from "react-redux";
 
+import { nombreFlights, NombreFlights } from "../../grcup/flights";
 import LocalizedString from "../translations/LocalizedString";
 import { localizeEquipment } from "../../logic/strings";
 import { displayNumber } from "../../logic/units";
@@ -39,6 +40,7 @@ interface OwnProps {
 interface StateProps {
   registration: RegistrationState;
   language: Language;
+  nombres: NombreFlights;
 }
 
 type Props = OwnProps & StateProps;
@@ -46,7 +48,15 @@ type Props = OwnProps & StateProps;
 class LiftingHeader extends React.Component<Props> {
   render() {
     // Defaults, in case of no lifter.
-    let lifterName = <LocalizedString id="lifting.flight-complete" />;
+    const es = this.props.language === "es";
+    let lifterName =
+      this.props.nombres.etiqueta === "grupo" ? (
+        <span>{es ? "Grupo completo" : "Group Complete"}</span>
+      ) : es ? (
+        <span>Flight completo</span>
+      ) : (
+        <LocalizedString id="lifting.flight-complete" />
+      );
     let info = "";
 
     // In the case of a lifter, set fields.
@@ -86,6 +96,7 @@ const mapStateToProps = (state: GlobalState): StateProps => {
   return {
     registration: state.registration,
     language: state.language,
+    nombres: nombreFlights(state.meet),
   };
 };
 

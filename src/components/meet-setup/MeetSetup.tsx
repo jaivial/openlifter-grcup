@@ -134,6 +134,14 @@ class MeetSetup extends React.Component<Props, InternalState> {
 
     return (
       <Container>
+        <Card className="mb-3">
+          <Card.Header>
+            {language === "es" ? "Nombre y numeración de los grupos" : "Flight and group display"}
+          </Card.Header>
+          <Card.Body>
+            <GrcupFlights />
+          </Card.Body>
+        </Card>
         <Row>
           <Col md={4}>
             <Card>
@@ -338,12 +346,6 @@ class MeetSetup extends React.Component<Props, InternalState> {
                 <BarAndCollarsWeightKg key={"B" + inKg} lift="B" />
                 <BarAndCollarsWeightKg key={"D" + inKg} lift="D" />
                 <Plates />
-              </Card.Body>
-            </Card>
-            <Card style={{ marginTop: "15px" }}>
-              <Card.Header>{this.props.language === "es" ? "Grupos (GR Cup)" : "Flights (GR Cup)"}</Card.Header>
-              <Card.Body>
-                <GrcupFlights />
               </Card.Body>
             </Card>
           </Col>

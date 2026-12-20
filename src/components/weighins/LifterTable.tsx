@@ -22,6 +22,7 @@ import { FormattedMessage } from "react-intl";
 
 import Table from "react-bootstrap/Table";
 
+import { nombreFlights, NombreFlights, palabraFlight } from "../../grcup/flights";
 import { getString } from "../../logic/strings";
 
 import { Entry, Language } from "../../types/dataTypes";
@@ -35,6 +36,7 @@ interface OwnProps {
 
 interface StateProps {
   inKg: boolean;
+  nombres: NombreFlights;
   language: Language;
 }
 
@@ -71,9 +73,7 @@ class LifterTable extends React.Component<Props> {
         <th style={shortStyle}>
           <FormattedMessage id="weigh-ins.platform-header" defaultMessage="Platform" />
         </th>
-        <th style={shortStyle}>
-          <FormattedMessage id="weigh-ins.platform-flight" defaultMessage="Flight" />
-        </th>
+        <th style={shortStyle}>{palabraFlight(this.props.nombres, this.props.language)}</th>
         <th>{getString("lifting.column-lifter", this.props.language)}</th>
 
         <th style={shortStyle}>{getString("common.age", this.props.language)}</th>
@@ -103,6 +103,7 @@ class LifterTable extends React.Component<Props> {
 
 const mapStateToProps = (state: GlobalState): StateProps => ({
   inKg: state.meet.inKg,
+  nombres: nombreFlights(state.meet),
   language: state.language,
 });
 

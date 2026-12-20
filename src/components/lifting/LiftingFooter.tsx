@@ -329,7 +329,15 @@ class LiftingFooter extends React.Component<Props> {
       );
     }
     if (flightOptions.length === 0) {
-      flightOptions.push(<option key="none">{getString("lifting.footer-no-flights", language)}</option>);
+      const empty =
+        this.props.nombres.etiqueta === "grupo"
+          ? language === "es"
+            ? "Sin grupos"
+            : "No Groups"
+          : language === "es"
+            ? "Sin flights"
+            : getString("lifting.footer-no-flights", language);
+      flightOptions.push(<option key="none">{empty}</option>);
     }
 
     const attemptOptions = [];
