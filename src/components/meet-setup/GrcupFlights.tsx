@@ -58,7 +58,7 @@ const GrcupFlights = (props: Props) => {
           }
         >
           <option value="flight">Flight</option>
-          <option value="grupo">{es ? "Grupo" : "Group (Grupo)"}</option>
+          <option value="grupo">Grupo</option>
         </Form.Control>
       </FormGroup>
       <FormGroup>

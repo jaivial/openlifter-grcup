@@ -23,7 +23,7 @@ export const valorFlight = (flight: Flight, n: NombreFlights, language: Language
 
 // The word for a flight: «Flight» (OpenLifter's own translation) or «Grupo».
 export const palabraFlight = (n: NombreFlights, language: Language): string => {
-  if (n.etiqueta === "grupo") return language === "es" ? "Grupo" : "Group";
+  if (n.etiqueta === "grupo") return "Grupo"; // the word the meet uses, whatever the language
   return getString("registration.flight-label", language);
 };
 

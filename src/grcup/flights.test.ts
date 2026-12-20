@@ -14,5 +14,6 @@ describe("nombres de los flights", () => {
     expect(valorFlight("A", n, "es")).toBe("1");
     expect(valorFlight("N", n, "es")).toBe("14");
     expect(textoFlight("I", n, "es")).toBe("Grupo 9");
+    expect(textoFlight("I", n, "en")).toBe("Grupo 9");
   });
 });
