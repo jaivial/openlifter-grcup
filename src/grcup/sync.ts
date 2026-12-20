@@ -15,6 +15,7 @@ import { api, ApiError, Usuario, Competicion } from "./api";
 import { overwriteStore } from "../actions/globalActions";
 import { deleteRegistration, grcupInsertEntry, updateRegistration } from "../actions/registrationActions";
 import { setLiftingGroup } from "../actions/liftingActions";
+import { updateMeet } from "../actions/meetSetupActions";
 import { aplicarHorario } from "./horario";
 import { Entry } from "../types/dataTypes";
 import { GlobalState } from "../types/stateTypes";
@@ -498,6 +499,7 @@ export type CambiosMesa = {
   grupo?: { day: number; platform: number; flight: string; lift: string } | null;
   entradas: Array<Record<string, unknown>>;
   ids?: Array<number>; // every entry of the meet on the server (older platforms omit it)
+  flights?: { etiqueta: "flight" | "grupo"; numeracion: "letras" | "numeros" }; // how the desk names its flights
 };
 
 export function miDispositivo(): string {
@@ -538,6 +540,14 @@ export function aplicarCambiosRemotos(r: CambiosMesa): number {
   const l = s.lifting;
   if (g && !dirty.grupo && (g.day !== l.day || g.platform !== l.platform || g.flight !== l.flight || g.lift !== l.lift))
     acciones.push(setLiftingGroup(g.day, g.platform, g.flight as any, g.lift as any));
+  // Meet Setup «Grupos (GR Cup)» changed on the server (another PC or the API): only the names shown change
+  const fl = r.flights;
+  if (
+    fl &&
+    (fl.etiqueta !== (s.meet.grcupEtiquetaFlight ?? "flight") ||
+      fl.numeracion !== (s.meet.grcupNumeracionFlight ?? "letras"))
+  )
+    acciones.push(updateMeet({ grcupEtiquetaFlight: fl.etiqueta, grcupNumeracionFlight: fl.numeracion }));
   if (acciones.length === 0) return 0;
   remoto = true;
   try {

@@ -38,6 +38,7 @@ import DivisionSelect from "./DivisionSelect";
 import WeightClassesSelect from "./WeightClassesSelect";
 import BarAndCollarsWeightKg from "./BarAndCollarsWeightKg";
 import Plates from "./Plates";
+import GrcupFlights from "./GrcupFlights";
 import YesNoButton from "../common/YesNoButton";
 
 import { getString } from "../../logic/strings";
@@ -337,6 +338,12 @@ class MeetSetup extends React.Component<Props, InternalState> {
                 <BarAndCollarsWeightKg key={"B" + inKg} lift="B" />
                 <BarAndCollarsWeightKg key={"D" + inKg} lift="D" />
                 <Plates />
+              </Card.Body>
+            </Card>
+            <Card style={{ marginTop: "15px" }}>
+              <Card.Header>{this.props.language === "es" ? "Grupos (GR Cup)" : "Flights (GR Cup)"}</Card.Header>
+              <Card.Body>
+                <GrcupFlights />
               </Card.Body>
             </Card>
           </Col>
