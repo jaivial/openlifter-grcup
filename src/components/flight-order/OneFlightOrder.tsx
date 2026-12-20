@@ -27,7 +27,8 @@ import Table from "react-bootstrap/Table";
 
 import { liftToAttemptFieldName } from "../../logic/entry";
 import { orderEntriesByAttempt } from "../../logic/liftingOrder";
-import { getString, localizeFlight } from "../../logic/strings";
+import { getString } from "../../logic/strings";
+import { NombreFlights, nombreFlights, textoFlight, valorFlight } from "../../grcup/flights";
 import { kg2lbs, displayNumber, displayWeight } from "../../logic/units";
 
 import { Entry, Flight, Language, Lift } from "../../types/dataTypes";
@@ -57,6 +58,7 @@ interface OwnProps {
 interface StateProps {
   inKg: boolean;
   showAlternateUnits: boolean;
+  nombres: NombreFlights;
   language: Language;
 }
 
@@ -257,11 +259,16 @@ class OneFlightOrder extends React.Component<Props> {
     return (
       <Card>
         <Card.Header>
-          <FormattedMessage
-            id="flight-order.flight-card"
-            defaultMessage="Flight {flight} Lifting Order"
-            values={{ flight: localizeFlight(this.props.flight, this.props.language) }}
-          />
+          {this.props.nombres.etiqueta === "grupo" ? (
+            textoFlight(this.props.flight, this.props.nombres, this.props.language) +
+            (this.props.language === "es" ? " · orden de levantamiento" : " · lifting order")
+          ) : (
+            <FormattedMessage
+              id="flight-order.flight-card"
+              defaultMessage="Flight {flight} Lifting Order"
+              values={{ flight: valorFlight(this.props.flight, this.props.nombres, this.props.language) }}
+            />
+          )}
         </Card.Header>
         <Card.Body>
           <Table striped hover size="sm" style={{ margin: "0px" }}>
@@ -280,6 +287,7 @@ const mapStateToProps = (state: GlobalState): StateProps => {
   return {
     inKg: state.meet.inKg,
     showAlternateUnits: state.meet.showAlternateUnits,
+    nombres: nombreFlights(state.meet),
     language: state.language,
   };
 };

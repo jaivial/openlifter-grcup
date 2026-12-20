@@ -29,7 +29,8 @@ import Form from "react-bootstrap/Form";
 
 import { globalFocusAttemptInputId } from "./LiftingTable";
 
-import { getString, localizeFlight } from "../../logic/strings";
+import { getString } from "../../logic/strings";
+import { NombreFlights, nombreFlights, textoFlight } from "../../grcup/flights";
 import { displayNumber } from "../../logic/units";
 
 import { markLift, overrideAttempt, overrideEntryId, setLiftingGroup } from "../../actions/liftingActions";
@@ -51,6 +52,7 @@ interface OwnProps {
 
 interface StateProps {
   lifting: LiftingState;
+  nombres: NombreFlights;
   lengthDays: number;
   platformsOnDays: ReadonlyArray<number>;
   allow4thAttempts: boolean;
@@ -317,13 +319,12 @@ class LiftingFooter extends React.Component<Props> {
     ];
 
     const flightOptions = [];
-    const flightTemplate = getString("lifting.footer-flight-template", language);
     for (let i = 0; i < this.props.flightsOnPlatform.length; i++) {
       const flight = this.props.flightsOnPlatform[i];
       const key = this.props.lifting.day + "-" + this.props.lifting.platform + "-" + i;
       flightOptions.push(
         <option value={flight} key={key}>
-          {flightTemplate.replace("{flight}", localizeFlight(flight, language))}
+          {textoFlight(flight, this.props.nombres, language)}
         </option>,
       );
     }
@@ -441,6 +442,7 @@ const mapStateToProps = (state: GlobalState) => {
     platformsOnDays: state.meet.platformsOnDays,
     allow4thAttempts: state.meet.allow4thAttempts,
     lifting: state.lifting,
+    nombres: nombreFlights(state.meet),
     language: state.language,
   };
 };

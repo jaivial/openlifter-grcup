@@ -58,6 +58,11 @@ export type MeetState = {
   readonly deadliftBarAndCollarsWeightKg: number;
   readonly plates: ReadonlyArray<Readonly<Plate>>;
   readonly showAlternateUnits: boolean;
+
+  // GR Cup fork: how the desk names its flights (set on the server, …/openlifter/meet/flights). Only the display
+  // changes: entries keep their letter.
+  readonly grcupEtiquetaFlight?: "flight" | "grupo";
+  readonly grcupNumeracionFlight?: "letras" | "numeros";
 };
 
 export type RegistrationState = {

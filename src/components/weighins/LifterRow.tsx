@@ -29,16 +29,19 @@ import ValidatedInput from "../ValidatedInput";
 import WeightInput from "./WeightInput";
 
 import { getAge } from "../../logic/entry";
-import { getString, localizeFlight } from "../../logic/strings";
+import { nombreFlights, valorFlight } from "../../grcup/flights";
+import { getString } from "../../logic/strings";
 import { displayNumber } from "../../logic/units";
 import { validatePositiveInteger } from "../../validation/positiveInteger";
 
 import { updateRegistration } from "../../actions/registrationActions";
 
-import { Entry, Language, Validation } from "../../types/dataTypes";
+import { Entry, Flight, Language, Validation } from "../../types/dataTypes";
 import { GlobalState, MeetState } from "../../types/stateTypes";
 import { Dispatch } from "redux";
 import { assertFlight, assertString } from "../../types/utils";
+
+const FLIGHTS: ReadonlyArray<Flight> = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
 
 interface OwnProps {
   id: number;
@@ -136,7 +139,7 @@ class LifterRow extends React.Component<Props> {
     const disableDeadliftWeight = !hasDeadlift || entry.deadliftStatus[0] !== 0;
 
     // Only show the Flight selector if the Weigh-ins page is non-embedded.
-    let flight: string | JSX.Element = localizeFlight(entry.flight, language);
+    let flight: string | JSX.Element = valorFlight(entry.flight, nombreFlights(this.props.meet), language);
     if (this.props.inLiftingPage !== true) {
       // Can be undefined.
       flight = (
@@ -146,22 +149,11 @@ class LifterRow extends React.Component<Props> {
           onChange={this.updateRegistrationFlight}
           className="custom-select"
         >
-          <option value="A">{getString("flight.a", language)}</option>
-          <option value="B">{getString("flight.b", language)}</option>
-          <option value="C">{getString("flight.c", language)}</option>
-          <option value="D">{getString("flight.d", language)}</option>
-          <option value="E">{getString("flight.e", language)}</option>
-          <option value="F">{getString("flight.f", language)}</option>
-          <option value="G">{getString("flight.g", language)}</option>
-          <option value="H">{getString("flight.h", language)}</option>
-          <option value="I">{getString("flight.i", language)}</option>
-          <option value="J">{getString("flight.j", language)}</option>
-          <option value="K">{getString("flight.k", language)}</option>
-          <option value="L">{getString("flight.l", language)}</option>
-          <option value="M">{getString("flight.m", language)}</option>
-          <option value="N">{getString("flight.n", language)}</option>
-          <option value="O">{getString("flight.o", language)}</option>
-          <option value="P">{getString("flight.p", language)}</option>
+          {FLIGHTS.map((f) => (
+            <option value={f} key={f}>
+              {valorFlight(f, nombreFlights(this.props.meet), language)}
+            </option>
+          ))}
         </FormControl>
       );
     }

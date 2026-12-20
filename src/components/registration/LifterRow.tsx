@@ -34,6 +34,7 @@ import Row from "react-bootstrap/Row";
 
 import Select from "react-select";
 
+import { nombreFlights, palabraFlight, valorFlight } from "../../grcup/flights";
 import { getString, localizeEvent } from "../../logic/strings";
 import { displayNumber, string2number } from "../../logic/units";
 import LocalizedString from "../translations/LocalizedString";
@@ -44,9 +45,11 @@ import { validatePositiveInteger } from "../../validation/positiveInteger";
 
 import { deleteRegistration, updateRegistration } from "../../actions/registrationActions";
 import { checkExhausted, assertString, assertFlight, assertSex } from "../../types/utils";
-import { Entry, Equipment, Language, Validation } from "../../types/dataTypes";
+import { Entry, Equipment, Flight, Language, Validation } from "../../types/dataTypes";
 import { Dispatch } from "redux";
 import { GlobalState, MeetState } from "../../types/stateTypes";
+
+const FLIGHTS: ReadonlyArray<Flight> = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
 
 interface OwnProps {
   id: number;
@@ -392,31 +395,18 @@ class LifterRow extends React.Component<Props, InternalState> {
               {/* Flight */}
               <Col md={1}>
                 <Form.Group>
-                  <Form.Label>
-                    <FormattedMessage id="registration.flight-label" defaultMessage="Flight" />
-                  </Form.Label>
+                  <Form.Label>{palabraFlight(nombreFlights(this.props.meet), language)}</Form.Label>
                   <Form.Control
                     value={entry.flight}
                     as="select"
                     onChange={this.updateRegistrationFlight}
                     className="custom-select"
                   >
-                    <option value="A">{getString("flight.a", language)}</option>
-                    <option value="B">{getString("flight.b", language)}</option>
-                    <option value="C">{getString("flight.c", language)}</option>
-                    <option value="D">{getString("flight.d", language)}</option>
-                    <option value="E">{getString("flight.e", language)}</option>
-                    <option value="F">{getString("flight.f", language)}</option>
-                    <option value="G">{getString("flight.g", language)}</option>
-                    <option value="H">{getString("flight.h", language)}</option>
-                    <option value="I">{getString("flight.i", language)}</option>
-                    <option value="J">{getString("flight.j", language)}</option>
-                    <option value="K">{getString("flight.k", language)}</option>
-                    <option value="L">{getString("flight.l", language)}</option>
-                    <option value="M">{getString("flight.m", language)}</option>
-                    <option value="N">{getString("flight.n", language)}</option>
-                    <option value="O">{getString("flight.o", language)}</option>
-                    <option value="P">{getString("flight.p", language)}</option>
+                    {FLIGHTS.map((f) => (
+                      <option value={f} key={f}>
+                        {valorFlight(f, nombreFlights(this.props.meet), language)}
+                      </option>
+                    ))}
                   </Form.Control>
                 </Form.Group>
               </Col>
